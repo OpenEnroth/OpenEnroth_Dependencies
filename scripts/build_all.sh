@@ -72,11 +72,8 @@ SDL_BUILD_SHARED="OFF"
 
 # Set platform-specific options.
 if [[ "$BUILD_PLATFORM" == "darwin" ]]; then
-    # Deployment target is in sync with what's set in the main OE repo in macos.yml.
+    # Deployment target is in sync with what's set in the main OE repo in build_all.yml.
     export MACOSX_DEPLOYMENT_TARGET="11"
-    if [[ "$BUILD_ARCH" == "x86_64" ]]; then
-        export MACOSX_DEPLOYMENT_TARGET="10.15"
-    fi
 
     ADDITIONAL_FFMPEG_ARGS+=(
         "--extra-cflags=-arch $BUILD_ARCH"
