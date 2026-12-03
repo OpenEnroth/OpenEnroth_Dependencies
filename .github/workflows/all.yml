@@ -17,7 +17,7 @@ on:
       - published
 
 env:
-  DEPS_VERSION: r9
+  DEPS_VERSION: r10
   # NDK version should match with the one in the main repo!
   NDK_VERSION: 28.1.13356709
 
@@ -47,13 +47,13 @@ jobs:
           - {target: windows_x86_64,    platform: windows,  architecture: x86_64,     os: windows-2022, shell: 'msys2 {0}'}
           - {target: darwin_arm64,      platform: darwin,   architecture: arm64,      os: macos-26,     shell: bash}
           - {target: darwin_x86_64,     platform: darwin,   architecture: x86_64,     os: macos-26,     shell: bash}
-          - {target: linux_x86,         platform: linux,    architecture: x86,        os: ubuntu-22.04, shell: bash}
-          - {target: linux_x86_64,      platform: linux,    architecture: x86_64,     os: ubuntu-22.04, shell: bash}
-          - {target: linux_arm64,       platform: linux,    architecture: arm64,      os: ubuntu-24.04-arm, shell: bash}
-          - {target: android_x86,       platform: android,  architecture: x86,        os: ubuntu-22.04, shell: bash}
-          - {target: android_x86_64,    platform: android,  architecture: x86_64,     os: ubuntu-22.04, shell: bash}
-          - {target: android_arm32,     platform: android,  architecture: arm32,      os: ubuntu-22.04, shell: bash}
-          - {target: android_arm64,     platform: android,  architecture: arm64,      os: ubuntu-22.04, shell: bash}
+          - {target: linux_x86,         platform: linux,    architecture: x86,        os: ubuntu-26.04, shell: bash}
+          - {target: linux_x86_64,      platform: linux,    architecture: x86_64,     os: ubuntu-26.04, shell: bash}
+          - {target: linux_arm64,       platform: linux,    architecture: arm64,      os: ubuntu-26.04-arm, shell: bash}
+          - {target: android_x86,       platform: android,  architecture: x86,        os: ubuntu-26.04, shell: bash}
+          - {target: android_x86_64,    platform: android,  architecture: x86_64,     os: ubuntu-26.04, shell: bash}
+          - {target: android_arm32,     platform: android,  architecture: arm32,      os: ubuntu-26.04, shell: bash}
+          - {target: android_arm64,     platform: android,  architecture: arm64,      os: ubuntu-26.04, shell: bash}
     runs-on: ${{matrix.os}}
     defaults:
       run:
