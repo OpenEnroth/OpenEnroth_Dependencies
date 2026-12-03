@@ -17,7 +17,7 @@ on:
       - published
 
 env:
-  DEPS_VERSION: r10
+  DEPS_VERSION: r11
   # NDK version should match with the one in the main repo!
   NDK_VERSION: 28.1.13356709
   # Java version should match with the one in the main repo, SDL3.jar is compiled with it!
@@ -74,7 +74,7 @@ jobs:
           release: false # Reuse existing msys installation that's part of a runner image.
 
       - name: 'Checkout'
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7.0.1
         with:
           submodules: recursive
           ref: '${{inputs.myCommit}}'
@@ -166,7 +166,7 @@ jobs:
       - name: 'Publish release'
         id: release
         continue-on-error: true
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3.0.4
         with:
           prerelease: true
           tag_name: 'deps_${{env.DEPS_VERSION}}_${{env.GITHUB_REF_NAME_SLUG}}'
