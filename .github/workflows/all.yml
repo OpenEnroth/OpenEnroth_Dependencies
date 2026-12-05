@@ -164,14 +164,11 @@ jobs:
           ./scripts/print_info.sh
 
       - name: 'Publish release'
-        id: release
-        continue-on-error: true
+        # A pull request from a fork runs with a read-only GITHUB_TOKEN, which can't create a release or upload to
+        # one. Such a pull request still builds every archive, it just doesn't publish them.
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: softprops/action-gh-release@v3.0.4
         with:
           prerelease: true
           tag_name: 'deps_${{env.DEPS_VERSION}}_${{env.GITHUB_REF_NAME_SLUG}}'
           files: '${{env.ZIP_NAME}}'
-
-      #show success if release published failed on pr
-      - run: echo "OK"
-        if: job.steps.release.status == failure() && github.event_name == 'pull_request'
