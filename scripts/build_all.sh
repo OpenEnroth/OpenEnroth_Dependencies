@@ -263,6 +263,17 @@ function cmake_install() {
         --target install
 }
 
+function copy_licenses() {
+    local SOURCE_DIR="$1"
+    local NAME="$2"
+    shift 2 # The rest are license file names
+
+    mkdir -p "$INSTALL_DIR/share/licenses/$NAME"
+    for FILE_NAME in "$@"; do
+        cp "$SOURCE_DIR/$FILE_NAME" "$INSTALL_DIR/share/licenses/$NAME/"
+    done
+}
+
 function ffmpeg_install() {
     # Note: we build ffmpeg in release even when debug build is requested.
     local SOURCE_DIR="$1"
@@ -372,6 +383,7 @@ ffmpeg_install \
     "$INSTALL_DIR" \
     "$ADDITIONAL_THREADS_ARG_STRING" \
     "${ADDITIONAL_FFMPEG_ARGS[@]}"
+copy_licenses "$REPOS_DIR/ffmpeg" ffmpeg LICENSE.md COPYING.LGPLv2.1 # --disable-gpl and --disable-version3 leave LGPL 2.1.
 
 if [[ "$BUILD_PLATFORM" != "android" ]]; then
     # ZLIB_COMPAT makes zlib-ng install as zlib.h and libz, so that everything that links zlib gets zlib-ng instead,
@@ -388,6 +400,7 @@ if [[ "$BUILD_PLATFORM" != "android" ]]; then
         "-DBUILD_TESTING=OFF" \
         "-DBUILD_SHARED_LIBS=OFF" \
         "-DCMAKE_DEBUG_POSTFIX=d" # This is needed for non-config find_package to work.
+    copy_licenses "$REPOS_DIR/zlib_ng" zlib-ng LICENSE.md
 fi
 
 cmake_install \
@@ -401,6 +414,7 @@ cmake_install \
     "-DALSOFT_UTILS=OFF" \
     "-DALSOFT_EXAMPLES=OFF" \
     "-DALSOFT_TESTS=OFF"
+copy_licenses "$REPOS_DIR/openal_soft" openal-soft COPYING BSD-3Clause LICENSE-pffft
 
 cmake_install \
     "$BUILD_TYPE" \
@@ -415,6 +429,7 @@ cmake_install \
     "-DPNG_TOOLS=OFF" \
     "-DZLIB_ROOT=$INSTALL_DIR" \
     "-DZLIB_USE_STATIC_LIBS=ON"
+copy_licenses "$REPOS_DIR/libpng" libpng LICENSE
 
 cmake_install \
     "$BUILD_TYPE" \
@@ -426,13 +441,14 @@ cmake_install \
     "-DSDL_STATIC=$SDL_BUILD_STATIC" \
     "-DSDL_SHARED=$SDL_BUILD_SHARED" \
     "-DSDL_TEST_LIBRARY=OFF"
+copy_licenses "$REPOS_DIR/sdl" SDL3 LICENSE.txt
 
 # We don't need executables.
 rm -rf "$INSTALL_DIR/bin"
 
 # We don't need docs & everything else from /share.
-# But we need to keep /share/java with SDL3*.jar.
-find "$INSTALL_DIR/share" -mindepth 1 -maxdepth 1 -not -regex ".*share/java.*" -exec rm "-r" "{}" ";"
+# But we need to keep /share/java with SDL3*.jar, and /share/licenses.
+find "$INSTALL_DIR/share" -mindepth 1 -maxdepth 1 -not -regex ".*share/java.*" -not -regex ".*share/licenses.*" -exec rm "-r" "{}" ";"
 
 # We don't need all the symlinks.
 find $INSTALL_DIR -type l -exec rm "{}" ";"
