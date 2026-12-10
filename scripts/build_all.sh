@@ -265,12 +265,13 @@ function cmake_install() {
 
 function copy_licenses() {
     local SOURCE_DIR="$1"
-    local NAME="$2"
-    shift 2 # The rest are license file names
+    local LIBRARY="$2"
+    shift 2 # The rest are license file paths relative to SOURCE_DIR
 
-    mkdir -p "$INSTALL_DIR/share/licenses/$NAME"
-    for FILE_NAME in "$@"; do
-        cp "$SOURCE_DIR/$FILE_NAME" "$INSTALL_DIR/share/licenses/$NAME/"
+    local FILE_PATH
+    for FILE_PATH in "$@"; do
+        mkdir -p "$(dirname "$INSTALL_DIR/share/licenses/$LIBRARY/$FILE_PATH")"
+        cp "$SOURCE_DIR/$FILE_PATH" "$INSTALL_DIR/share/licenses/$LIBRARY/$FILE_PATH"
     done
 }
 
@@ -383,7 +384,7 @@ ffmpeg_install \
     "$INSTALL_DIR" \
     "$ADDITIONAL_THREADS_ARG_STRING" \
     "${ADDITIONAL_FFMPEG_ARGS[@]}"
-copy_licenses "$REPOS_DIR/ffmpeg" ffmpeg LICENSE.md COPYING.LGPLv2.1 # --disable-gpl and --disable-version3 leave LGPL 2.1.
+copy_licenses "$REPOS_DIR/ffmpeg" ffmpeg LICENSE.md COPYING.LGPLv2.1 # --disable-gpl and --disable-version3 leave FFmpeg under LGPL 2.1 or later.
 
 if [[ "$BUILD_PLATFORM" != "android" ]]; then
     # ZLIB_COMPAT makes zlib-ng install as zlib.h and libz, so that everything that links zlib gets zlib-ng instead,
@@ -441,14 +442,18 @@ cmake_install \
     "-DSDL_STATIC=$SDL_BUILD_STATIC" \
     "-DSDL_SHARED=$SDL_BUILD_SHARED" \
     "-DSDL_TEST_LIBRARY=OFF"
-copy_licenses "$REPOS_DIR/sdl" SDL3 LICENSE.txt
+# SDL compiles in hidapi, under the original of the three licenses it offers, and yuv2rgb, which is BSD.
+copy_licenses "$REPOS_DIR/sdl" SDL3 LICENSE.txt src/hidapi/LICENSE.txt src/hidapi/LICENSE-orig.txt src/video/yuv2rgb/LICENSE
 
 # We don't need executables.
 rm -rf "$INSTALL_DIR/bin"
 
+# SDL installs its license here when built with MSVC, and /share/licenses has it already.
+rm -rf "$INSTALL_DIR/licenses"
+
 # We don't need docs & everything else from /share.
 # But we need to keep /share/java with SDL3*.jar, and /share/licenses.
-find "$INSTALL_DIR/share" -mindepth 1 -maxdepth 1 -not -regex ".*share/java.*" -not -regex ".*share/licenses.*" -exec rm "-r" "{}" ";"
+find "$INSTALL_DIR/share" -mindepth 1 -maxdepth 1 -not -name java -not -name licenses -exec rm "-r" "{}" ";"
 
 # We don't need all the symlinks.
 find $INSTALL_DIR -type l -exec rm "{}" ";"
