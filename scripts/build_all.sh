@@ -415,7 +415,7 @@ cmake_install \
     "-DALSOFT_UTILS=OFF" \
     "-DALSOFT_EXAMPLES=OFF" \
     "-DALSOFT_TESTS=OFF"
-copy_licenses "$REPOS_DIR/openal_soft" openal-soft COPYING BSD-3Clause LICENSE-pffft
+copy_licenses "$REPOS_DIR/openal_soft" openal-soft COPYING BSD-3Clause LICENSE-pffft fmt-11.1.1/LICENSE # OpenAL Soft compiles fmt in.
 
 cmake_install \
     "$BUILD_TYPE" \
@@ -443,13 +443,17 @@ cmake_install \
     "-DSDL_SHARED=$SDL_BUILD_SHARED" \
     "-DSDL_TEST_LIBRARY=OFF"
 # SDL compiles in hidapi, under the original of the three licenses it offers, and yuv2rgb, which is BSD.
-copy_licenses "$REPOS_DIR/sdl" SDL3 LICENSE.txt src/hidapi/LICENSE.txt src/hidapi/LICENSE-orig.txt src/video/yuv2rgb/LICENSE
+copy_licenses "$REPOS_DIR/sdl" SDL3 LICENSE.txt src/hidapi/LICENSE-orig.txt src/video/yuv2rgb/LICENSE
 
 # We don't need executables.
 rm -rf "$INSTALL_DIR/bin"
 
-# SDL installs its license here when built with MSVC, and /share/licenses has it already.
-rm -rf "$INSTALL_DIR/licenses"
+# SDL installs its license here when built with MSVC, and /share/licenses has it already. The rmdir fails if
+# anything else ever lands here.
+if [[ -d "$INSTALL_DIR/licenses" ]]; then
+    rm "$INSTALL_DIR/licenses/SDL3/LICENSE.txt"
+    rmdir "$INSTALL_DIR/licenses/SDL3" "$INSTALL_DIR/licenses"
+fi
 
 # We don't need docs & everything else from /share.
 # But we need to keep /share/java with SDL3*.jar, and /share/licenses.
