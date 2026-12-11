@@ -263,6 +263,18 @@ function cmake_install() {
         --target install
 }
 
+function copy_licenses() {
+    local SOURCE_DIR="$1"
+    local LIBRARY="$2"
+    shift 2 # The rest are license file paths relative to SOURCE_DIR
+
+    local FILE_PATH
+    for FILE_PATH in "$@"; do
+        mkdir -p "$(dirname "$INSTALL_DIR/share/licenses/$LIBRARY/$FILE_PATH")"
+        cp "$SOURCE_DIR/$FILE_PATH" "$INSTALL_DIR/share/licenses/$LIBRARY/$FILE_PATH"
+    done
+}
+
 function ffmpeg_install() {
     # Note: we build ffmpeg in release even when debug build is requested.
     local SOURCE_DIR="$1"
@@ -372,6 +384,7 @@ ffmpeg_install \
     "$INSTALL_DIR" \
     "$ADDITIONAL_THREADS_ARG_STRING" \
     "${ADDITIONAL_FFMPEG_ARGS[@]}"
+copy_licenses "$REPOS_DIR/ffmpeg" ffmpeg LICENSE.md COPYING.LGPLv2.1 # --disable-gpl and --disable-version3 leave FFmpeg under LGPL 2.1 or later.
 
 if [[ "$BUILD_PLATFORM" != "android" ]]; then
     # ZLIB_COMPAT makes zlib-ng install as zlib.h and libz, so that everything that links zlib gets zlib-ng instead,
@@ -388,6 +401,7 @@ if [[ "$BUILD_PLATFORM" != "android" ]]; then
         "-DBUILD_TESTING=OFF" \
         "-DBUILD_SHARED_LIBS=OFF" \
         "-DCMAKE_DEBUG_POSTFIX=d" # This is needed for non-config find_package to work.
+    copy_licenses "$REPOS_DIR/zlib_ng" zlib-ng LICENSE.md
 fi
 
 cmake_install \
@@ -401,6 +415,7 @@ cmake_install \
     "-DALSOFT_UTILS=OFF" \
     "-DALSOFT_EXAMPLES=OFF" \
     "-DALSOFT_TESTS=OFF"
+copy_licenses "$REPOS_DIR/openal_soft" openal-soft COPYING BSD-3Clause LICENSE-pffft fmt-11.1.1/LICENSE # OpenAL Soft compiles fmt in.
 
 cmake_install \
     "$BUILD_TYPE" \
@@ -415,6 +430,7 @@ cmake_install \
     "-DPNG_TOOLS=OFF" \
     "-DZLIB_ROOT=$INSTALL_DIR" \
     "-DZLIB_USE_STATIC_LIBS=ON"
+copy_licenses "$REPOS_DIR/libpng" libpng LICENSE
 
 cmake_install \
     "$BUILD_TYPE" \
@@ -426,13 +442,18 @@ cmake_install \
     "-DSDL_STATIC=$SDL_BUILD_STATIC" \
     "-DSDL_SHARED=$SDL_BUILD_SHARED" \
     "-DSDL_TEST_LIBRARY=OFF"
+# SDL compiles in hidapi, under the original of the three licenses it offers, and yuv2rgb, which is BSD.
+copy_licenses "$REPOS_DIR/sdl" SDL3 LICENSE.txt src/hidapi/LICENSE-orig.txt src/video/yuv2rgb/LICENSE
 
 # We don't need executables.
 rm -rf "$INSTALL_DIR/bin"
 
+# SDL installs its license here when built with MSVC, and /share/licenses has it already.
+rm -rf "$INSTALL_DIR/licenses"
+
 # We don't need docs & everything else from /share.
-# But we need to keep /share/java with SDL3*.jar.
-find "$INSTALL_DIR/share" -mindepth 1 -maxdepth 1 -not -regex ".*share/java.*" -exec rm "-r" "{}" ";"
+# But we need to keep /share/java with SDL3*.jar, and /share/licenses.
+find "$INSTALL_DIR/share" -mindepth 1 -maxdepth 1 -not -name java -not -name licenses -exec rm "-r" "{}" ";"
 
 # We don't need all the symlinks.
 find $INSTALL_DIR -type l -exec rm "{}" ";"
