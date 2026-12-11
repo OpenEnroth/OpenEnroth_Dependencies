@@ -448,12 +448,8 @@ copy_licenses "$REPOS_DIR/sdl" SDL3 LICENSE.txt src/hidapi/LICENSE-orig.txt src/
 # We don't need executables.
 rm -rf "$INSTALL_DIR/bin"
 
-# SDL installs its license here when built with MSVC, and /share/licenses has it already. The rmdir fails if
-# anything else ever lands here.
-if [[ -d "$INSTALL_DIR/licenses" ]]; then
-    rm "$INSTALL_DIR/licenses/SDL3/LICENSE.txt"
-    rmdir "$INSTALL_DIR/licenses/SDL3" "$INSTALL_DIR/licenses"
-fi
+# SDL installs its license here when built with MSVC, and /share/licenses has it already.
+rm -rf "$INSTALL_DIR/licenses"
 
 # We don't need docs & everything else from /share.
 # But we need to keep /share/java with SDL3*.jar, and /share/licenses.
