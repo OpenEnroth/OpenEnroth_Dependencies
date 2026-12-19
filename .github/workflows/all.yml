@@ -22,6 +22,8 @@ env:
   NDK_VERSION: 28.1.13356709
   # Java version should match with the one in the main repo, SDL3.jar is compiled with it!
   JAVA_VERSION: '17'
+  # Xcode version should match with the one in the main repo!
+  XCODE_VERSION: '26.0.1'
 
 jobs:
   build:
@@ -92,6 +94,12 @@ jobs:
         run: |
           rm -rf /usr/bin/link.exe
           which link.exe
+
+      - name: '[darwin] Set up Xcode'
+        if: matrix.platform == 'darwin'
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: ${{env.XCODE_VERSION}}
 
       - name: '[darwin] Install dependencies'
         if: matrix.platform == 'darwin'
