@@ -160,7 +160,7 @@ elif [[ "$BUILD_PLATFORM" == "android" ]]; then
         )
     fi
 
-    ANDROID_PLATFORM_VERSION=21
+    ANDROID_PLATFORM_VERSION=24
     ANDROID_TOOLCHAIN=${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64
 
     ADDITIONAL_FFMPEG_ARGS+=(
