@@ -160,6 +160,7 @@ elif [[ "$BUILD_PLATFORM" == "android" ]]; then
         )
     fi
 
+    # Should match minSdkVersion in the main repo's android/openenroth/build.gradle.
     ANDROID_PLATFORM_VERSION=24
     ANDROID_TOOLCHAIN=${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64
 
